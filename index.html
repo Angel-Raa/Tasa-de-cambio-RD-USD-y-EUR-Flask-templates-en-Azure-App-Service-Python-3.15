@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasa de cambio RD$</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f3f5f9; margin: 0; padding: 24px; color: #1c2430; }
+    main { max-width: 480px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; margin-top: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .precios { display: flex; gap: 12px; }
+    .precios div { flex: 1; text-align: center; }
+    .precios strong { display: block; font-size: 1.6rem; color: #0a58ca; }
+    form { display: flex; gap: 8px; }
+    input, select, button { font-size: 1rem; padding: 10px; border: 1px solid #c8d0dc; border-radius: 8px; }
+    input { flex: 1; min-width: 0; }
+    button { background: #0a58ca; color: #fff; border: 0; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    td { padding: 8px 0; border-bottom: 1px solid #eef1f6; }
+    td:last-child { text-align: right; font-weight: 600; }
+    .error { background: #fdecea; color: #8a1c13; padding: 10px; border-radius: 8px; margin-top: 16px; }
+    small { color: #667085; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Tasa de cambio 🇩🇴</h1>
+  <small>Peso dominicano frente al dólar y el euro</small>
+
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  {% if precios %}
+  <div class="card precios">
+    <div><small>1 USD =</small><strong>RD$ {{ "%.2f"|format(precios.USD) }}</strong></div>
+    <div><small>1 EUR =</small><strong>RD$ {{ "%.2f"|format(precios.EUR) }}</strong></div>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <form method="get">
+      <input type="number" name="monto" value="{{ monto }}" step="any" min="0" required>
+      <select name="origen">
+        {% for codigo, nombre in monedas.items() %}
+        <option value="{{ codigo }}" {{ "selected" if codigo == origen }}>{{ codigo }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Convertir</button>
+    </form>
+
+    {% if resultados %}
+    <table>
+      {% for codigo, nombre in monedas.items() %}
+      <tr><td>{{ nombre }} ({{ codigo }})</td><td>{{ "{:,.2f}".format(resultados[codigo]) }}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+  </div>
+
+  {% if actualizado %}<p><small>Actualizado: {{ actualizado }}</small></p>{% endif %}
+</main>
+</body>
+</html>
